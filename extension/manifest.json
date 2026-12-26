@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "minimum_chrome_version": "120",
   "name": "Tool Vault Connector",
-  "version": "1.8.0",
+  "version": "1.9.0",
   "description": "Internal helper: lets your team connect to company tool accounts without seeing the password. Pauses while another extension that can read cookies is enabled.",
   "permissions": ["cookies", "storage", "tabs", "management", "alarms"],
   "host_permissions": ["<all_urls>"],
@@ -14,7 +14,7 @@
       "matches": [
         "http://localhost:5173/*",
         "http://127.0.0.1:5173/*",
-        "https://REPLACE-WITH-YOUR-DOMAIN.com/*"
+        "https://tool.pendolux.com/*"
       ],
       "js": ["content.js"],
       "run_at": "document_start"
