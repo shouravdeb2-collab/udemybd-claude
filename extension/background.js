@@ -1,6 +1,6 @@
 // Only place in the extension that actually writes cookies.
 // Messages only ever arrive here from content.js, which itself only
-// runs on the Tool Vault app's own origin — so a random website
+// runs on the Tool.Pendolux.Com app's own origin — so a random website
 // cannot trigger this.
 
 // Paths that an employee should not be able to reach on a tool
@@ -126,7 +126,7 @@ const cookieKey = (c) => [c.storeId, c.partitionKey?.topLevelSite, c.domain, c.p
 let queue = Promise.resolve();
 function enqueue(task) {
   const run = queue.then(task);
-  queue = run.catch((err) => console.warn("Tool Vault:", err));
+  queue = run.catch((err) => console.warn("Tool.Pendolux.Com:", err));
   return run;
 }
 
@@ -224,7 +224,7 @@ async function closeIfReplaced() {
     });
     if (res.ok) active = (await res.json()).active !== false;
   } catch (err) {
-    console.warn("Tool Vault: session check failed", err);
+    console.warn("Tool.Pendolux.Com: session check failed", err);
   }
   if (active) return false;
   await closeToolSessions("replaced");
@@ -247,7 +247,7 @@ async function renewLease() {
     for (const c of lease.cookies) if (!cookies.has(cookieKey(c))) cookies.set(cookieKey(c), c);
   }
   for (const c of cookies.values()) {
-    await setLeasedCookie(c).catch((err) => console.warn("Tool Vault: renew failed", c.name, err));
+    await setLeasedCookie(c).catch((err) => console.warn("Tool.Pendolux.Com: renew failed", c.name, err));
   }
   await chrome.storage.session.set({ lease: { ...lease, at: nowSeconds(), cookies: [...cookies.values()] } });
 }

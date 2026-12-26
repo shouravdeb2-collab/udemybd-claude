@@ -29,7 +29,7 @@ export function Login() {
   return (
     <div className="min-h-screen flex items-center justify-center px-4">
       <form onSubmit={submit} className="w-full max-w-sm bg-white/5 border border-white/10 rounded-xl p-8 space-y-4">
-        <h1 className="text-xl font-semibold">Tool Vault</h1>
+        <h1 className="text-xl font-semibold">Tool.Pendolux.Com</h1>
         <p className="text-sm text-white/60">Internal sign-in for team members only.</p>
         <div className="space-y-1">
           <label className="text-sm text-white/70">Email</label>

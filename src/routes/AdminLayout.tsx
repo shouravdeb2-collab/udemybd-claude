@@ -16,7 +16,7 @@ export function AdminLayout() {
     <div className="min-h-screen max-w-5xl mx-auto px-6 py-8">
       <header className="flex items-center justify-between mb-6">
         <div>
-          <h1 className="text-lg font-semibold">Tool Vault — Admin</h1>
+          <h1 className="text-lg font-semibold">Tool.Pendolux.Com — Admin</h1>
           <p className="text-sm text-white/60">Signed in as {user?.full_name}</p>
         </div>
         <button onClick={() => logout()} className="text-sm text-white/60 hover:text-white">

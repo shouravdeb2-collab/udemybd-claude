@@ -175,7 +175,7 @@ function isSupportedExtension(version) {
 app.get("/api/extension/launch/:token", cors({ origin: true }), async (req, res) => {
   if (!isSupportedExtension(req.headers["x-tool-vault-version"])) {
     return res.status(426).json({
-      error: `Your Tool Vault extension is out of date. Remove it from chrome://extensions, refresh this page, and install version ${MIN_EXTENSION_VERSION} from the download link.`,
+      error: `Your Tool.Pendolux.Com extension is out of date. Remove it from chrome://extensions, refresh this page, and install version ${MIN_EXTENSION_VERSION} from the download link.`,
     });
   }
   const tokenHash = crypto.createHash("sha256").update(req.params.token || "").digest("hex");
@@ -431,5 +431,5 @@ app.get(/^\/(?!api\/|downloads\/)/, (req, res) => {
 });
 
 app.listen(PORT, () => {
-  console.log(`Tool Vault API listening on http://localhost:${PORT}`);
+  console.log(`Tool.Pendolux.Com API listening on http://localhost:${PORT}`);
 });

@@ -14,7 +14,7 @@
 // "detector" that reads a particular site's menu DOM).
 (() => {
   let lastPath = null;
-  let managed = false; // is this tab on a session Tool Vault opened?
+  let managed = false; // is this tab on a session Tool.Pendolux.Com opened?
 
   function check() {
     // chrome.runtime.id disappears once the extension is disabled,
@@ -68,8 +68,8 @@
   // can't refresh the login while the cookies expire.
   function closeSession() {
     const html =
-      '<!DOCTYPE html><meta charset="utf-8"><title>Tool Vault</title><h1>Signed out</h1>' +
-      "<p>The Tool Vault extension was turned off or removed. Turn it on, then click Connect on your dashboard again.</p>";
+      '<!DOCTYPE html><meta charset="utf-8"><title>Tool.Pendolux.Com</title><h1>Signed out</h1>' +
+      "<p>The Tool.Pendolux.Com extension was turned off or removed. Turn it on, then click Connect on your dashboard again.</p>";
     window.location.replace(URL.createObjectURL(new Blob([html], { type: "text/html" })));
   }
 
@@ -96,7 +96,7 @@
     wrap.innerHTML = `
       <div class="card">
         <h1>This page is restricted</h1>
-        <p>This page isn't available through a shared Tool Vault session. Ask your admin if you need something changed here.</p>
+        <p>This page isn't available through a shared Tool.Pendolux.Com session. Ask your admin if you need something changed here.</p>
         <button id="tv-back">Go back</button>
       </div>
     `;

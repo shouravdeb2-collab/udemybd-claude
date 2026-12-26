@@ -1,4 +1,4 @@
-// Runs ONLY on the Tool Vault app's own origin (see manifest.json
+// Runs ONLY on the Tool.Pendolux.Com app's own origin (see manifest.json
 // "matches"). Relays messages between the page and the background
 // script. The page itself can never set cookies directly — only
 // this trusted extension context can.

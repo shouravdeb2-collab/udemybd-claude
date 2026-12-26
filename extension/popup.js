@@ -15,7 +15,7 @@ chrome.storage.local.get("guardedDomains", ({ guardedDomains }) => {
   const list = document.getElementById("domains");
   list.innerHTML = "";
   if (!guardedDomains || guardedDomains.length === 0) {
-    list.innerHTML = '<li class="empty">none yet — open the Tool Vault dashboard once to sync</li>';
+    list.innerHTML = '<li class="empty">none yet — open the Tool.Pendolux.Com dashboard once to sync</li>';
     return;
   }
   for (const d of guardedDomains) {

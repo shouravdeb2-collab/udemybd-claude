@@ -49,7 +49,7 @@ export function Dashboard() {
       const res = await api.launch(toolAccountId);
       if (!extOk) {
         setNotice(
-          "The Tool Vault browser extension isn't detected. Install it, then click Connect again."
+          "The Tool.Pendolux.Com browser extension isn't detected. Install it, then click Connect again."
         );
         return;
       }
@@ -65,7 +65,7 @@ export function Dashboard() {
     <div className="min-h-screen px-6 py-8 max-w-4xl mx-auto">
       <header className="flex items-center justify-between mb-8">
         <div>
-          <h1 className="text-lg font-semibold">Tool Vault</h1>
+          <h1 className="text-lg font-semibold">Tool.Pendolux.Com</h1>
           <p className="text-sm text-white/60">Signed in as {user?.full_name}</p>
         </div>
         <button onClick={() => logout()} className="text-sm text-white/60 hover:text-white">
