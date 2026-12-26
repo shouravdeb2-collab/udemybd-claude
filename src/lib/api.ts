@@ -47,5 +47,8 @@ export const api = {
   updateAccess: (id: string, body: unknown) => request(`/admin/access/${id}`, { method: "PATCH", body: JSON.stringify(body) }),
   revokeAccess: (id: string) => request(`/admin/access/${id}`, { method: "DELETE" }),
 
+  contacts: () => request("/contacts"),
+  saveContacts: (body: unknown) => request("/admin/contacts", { method: "PUT", body: JSON.stringify(body) }),
+
   listLogs: () => request("/admin/logs"),
 };

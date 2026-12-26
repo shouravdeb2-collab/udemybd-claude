@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { api } from "../lib/api";
 import { useAuth } from "../lib/auth-context";
+import { ContactButtons } from "../components/ContactButtons";
 
 export function Login() {
   const [email, setEmail] = useState("");
@@ -59,6 +60,7 @@ export function Login() {
         >
           {busy ? "Signing in…" : "Sign in"}
         </button>
+        <ContactButtons onLogin />
       </form>
     </div>
   );

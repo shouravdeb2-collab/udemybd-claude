@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { api } from "../lib/api";
 import { onLaunchResult, pingExtension, requestLaunch, syncDomains } from "../lib/extension-bridge";
 import { useAuth } from "../lib/auth-context";
+import { ContactButtons } from "../components/ContactButtons";
 import { AccessPeriod, type Period } from "../components/AccessPeriod";
 
 type ToolRow = Period & {
@@ -129,6 +130,10 @@ export function Dashboard() {
             No tools assigned to you yet — ask your admin to grant access.
           </p>
         )}
+      </div>
+
+      <div className="mt-6">
+        <ContactButtons />
       </div>
     </div>
   );

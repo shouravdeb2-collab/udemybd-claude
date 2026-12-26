@@ -421,6 +421,62 @@ app.get("/api/admin/logs", requireAuth, requireAdmin, async (req, res) => {
   res.json(rows);
 });
 
+// ---------------------------------------------------------------
+// Contact buttons. Public to read: the login page can show them.
+// ---------------------------------------------------------------
+const NO_CONTACTS = {
+  facebook_url: "",
+  facebook_label: "",
+  whatsapp_number: "",
+  whatsapp_label: "",
+  show_on_login: true,
+};
+
+function isFacebookLink(value) {
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" && /(^|\.)(facebook\.com|fb\.com|fb\.me|m\.me)$/.test(url.hostname);
+  } catch {
+    return false;
+  }
+}
+
+app.get("/api/contacts", async (req, res) => {
+  try {
+    const [row] = await sql`SELECT value FROM settings WHERE key = 'contacts'`;
+    res.json({ ...NO_CONTACTS, ...row?.value });
+  } catch (err) {
+    console.error("Could not read contacts:", err);
+    res.json(NO_CONTACTS);
+  }
+});
+
+app.put("/api/admin/contacts", requireAuth, requireAdmin, async (req, res) => {
+  const text = (key, max) => String(req.body?.[key] ?? "").trim().slice(0, max);
+  let facebook_url = text("facebook_url", 300);
+  if (facebook_url && !/^https?:\/\//i.test(facebook_url)) facebook_url = `https://${facebook_url}`;
+  if (facebook_url && !isFacebookLink(facebook_url)) {
+    return res.status(400).json({ error: "Enter a Facebook link, like https://facebook.com/yourpage" });
+  }
+  // wa.me wants digits only, starting with the country code.
+  const whatsapp_number = text("whatsapp_number", 30).replace(/[\s()+-]/g, "").replace(/^00/, "");
+  if (whatsapp_number && !/^[1-9]\d{7,14}$/.test(whatsapp_number)) {
+    return res.status(400).json({ error: "Enter the WhatsApp number with its country code, like +8801XXXXXXXXX" });
+  }
+  const value = {
+    facebook_url,
+    facebook_label: text("facebook_label", 40),
+    whatsapp_number,
+    whatsapp_label: text("whatsapp_label", 40),
+    show_on_login: req.body?.show_on_login !== false,
+  };
+  await sql`
+    INSERT INTO settings (key, value) VALUES ('contacts', ${sql.json(value)})
+    ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value
+  `;
+  res.json(value);
+});
+
 // In production this server also serves the built web app (npm run build).
 const DIST_DIR = path.join(__dirname, "..", "dist");
 app.use(express.static(DIST_DIR));

@@ -14,6 +14,7 @@ import { AdminUsers } from "./routes/AdminUsers";
 import { AdminTools } from "./routes/AdminTools";
 import { AdminAccess } from "./routes/AdminAccess";
 import { AdminLogs } from "./routes/AdminLogs";
+import { AdminSettings } from "./routes/AdminSettings";
 
 const queryClient = new QueryClient();
 
@@ -78,12 +79,13 @@ const adminUsersRoute = createRoute({ getParentRoute: () => adminRoute, path: "/
 const adminToolsRoute = createRoute({ getParentRoute: () => adminRoute, path: "/tools", component: AdminTools });
 const adminAccessRoute = createRoute({ getParentRoute: () => adminRoute, path: "/access", component: AdminAccess });
 const adminLogsRoute = createRoute({ getParentRoute: () => adminRoute, path: "/logs", component: AdminLogs });
+const adminSettingsRoute = createRoute({ getParentRoute: () => adminRoute, path: "/settings", component: AdminSettings });
 
 const routeTree = rootRoute.addChildren([
   indexRoute,
   loginRoute,
   dashboardRoute,
-  adminRoute.addChildren([adminUsersRoute, adminToolsRoute, adminAccessRoute, adminLogsRoute]),
+  adminRoute.addChildren([adminUsersRoute, adminToolsRoute, adminAccessRoute, adminLogsRoute, adminSettingsRoute]),
 ]);
 
 export const router = createRouter({ routeTree });

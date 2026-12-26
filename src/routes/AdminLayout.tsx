@@ -6,6 +6,7 @@ const tabs = [
   { to: "/admin/tools", label: "Tools" },
   { to: "/admin/access", label: "Access" },
   { to: "/admin/logs", label: "Logs" },
+  { to: "/admin/settings", label: "Settings" },
 ];
 
 export function AdminLayout() {

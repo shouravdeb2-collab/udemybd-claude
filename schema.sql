@@ -116,3 +116,11 @@ ALTER TABLE access_grants ADD COLUMN IF NOT EXISTS end_date DATE;
 -- the server's `node server/create-admin.js` helper script
 -- (never seed a default password in SQL).
 -- ------------------------------------------------------------
+
+-- ------------------------------------------------------------
+-- Site settings the admin can edit (currently the contact buttons)
+-- ------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS settings (
+  key TEXT PRIMARY KEY,
+  value JSONB NOT NULL
+);
