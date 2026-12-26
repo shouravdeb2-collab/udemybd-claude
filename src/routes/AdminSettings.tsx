@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "../lib/api";
-import type { Contacts } from "../components/ContactButtons";
+import { contactsQuery, type Contacts } from "../components/ContactButtons";
 
 const inputClass = "w-full rounded-md bg-black/30 border border-white/15 px-3 py-2 text-sm text-white";
 
@@ -14,7 +14,7 @@ const FIELDS = [
 
 export function AdminSettings() {
   const qc = useQueryClient();
-  const { data } = useQuery<Contacts>({ queryKey: ["contacts"], queryFn: api.contacts });
+  const { data } = useQuery<Contacts>(contactsQuery);
   const [form, setForm] = useState<Contacts | null>(null);
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
 

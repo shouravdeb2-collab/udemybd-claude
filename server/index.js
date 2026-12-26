@@ -4,6 +4,7 @@ import cors from "cors";
 import cookieParser from "cookie-parser";
 import bcrypt from "bcryptjs";
 import crypto from "node:crypto";
+import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { sql } from "./db.js";
@@ -441,14 +442,22 @@ function isFacebookLink(value) {
   }
 }
 
-app.get("/api/contacts", async (req, res) => {
+// Kept in memory so the contact buttons can be sent along with the page itself
+// instead of waiting on the database after it has loaded.
+let cachedContacts = null;
+
+async function loadContacts() {
   try {
     const [row] = await sql`SELECT value FROM settings WHERE key = 'contacts'`;
-    res.json({ ...NO_CONTACTS, ...row?.value });
+    cachedContacts = { ...NO_CONTACTS, ...row?.value };
   } catch (err) {
     console.error("Could not read contacts:", err);
-    res.json(NO_CONTACTS);
   }
+  return cachedContacts;
+}
+
+app.get("/api/contacts", async (req, res) => {
+  res.json((await loadContacts()) ?? NO_CONTACTS);
 });
 
 app.put("/api/admin/contacts", requireAuth, requireAdmin, async (req, res) => {
@@ -474,17 +483,29 @@ app.put("/api/admin/contacts", requireAuth, requireAdmin, async (req, res) => {
     INSERT INTO settings (key, value) VALUES ('contacts', ${sql.json(value)})
     ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value
   `;
+  cachedContacts = value;
   res.json(value);
 });
 
 // In production this server also serves the built web app (npm run build).
 const DIST_DIR = path.join(__dirname, "..", "dist");
-app.use(express.static(DIST_DIR));
-app.get(/^\/(?!api\/|downloads\/)/, (req, res) => {
-  res.sendFile(path.join(DIST_DIR, "index.html"), (err) => {
-    if (err && !res.headersSent) res.status(404).end();
-  });
+app.use(express.static(DIST_DIR, { index: false }));
+app.get(/^\/(?!api\/|downloads\/)/, async (req, res) => {
+  let html;
+  try {
+    html = await readFile(path.join(DIST_DIR, "index.html"), "utf8");
+  } catch {
+    return res.status(404).end();
+  }
+  if (cachedContacts) {
+    // "<" is escaped so a saved label can't close the script tag.
+    const json = JSON.stringify(cachedContacts).replace(/</g, "\\u003c");
+    html = html.replace("</head>", () => `<script>window.__CONTACTS__=${json}</script></head>`);
+  }
+  res.set("Cache-Control", "no-cache").type("html").send(html);
 });
+
+loadContacts();
 
 app.listen(PORT, () => {
   console.log(`Tool.Pendolux.Com API listening on http://localhost:${PORT}`);
