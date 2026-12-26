@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { api } from "../lib/api";
 import { onLaunchResult, pingExtension, requestLaunch, syncDomains } from "../lib/extension-bridge";
 import { useAuth } from "../lib/auth-context";
+import { bootData } from "../lib/boot";
 import { ContactButtons } from "../components/ContactButtons";
 import { AccessPeriod, type Period } from "../components/AccessPeriod";
 
@@ -25,6 +26,11 @@ export function Dashboard() {
   const { data: tools, isLoading } = useQuery<ToolRow[]>({
     queryKey: ["my-tools"],
     queryFn: api.myTools,
+    initialData: () => {
+      const boot = bootData();
+      return boot && boot.user.id === user?.id ? (boot.tools as ToolRow[]) : undefined;
+    },
+    initialDataUpdatedAt: 0,
   });
 
   useEffect(() => {

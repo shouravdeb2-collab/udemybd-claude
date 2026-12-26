@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { api, ApiError } from "./api";
 import { recheckToolSessions } from "./extension-bridge";
+import { bootData, clearBootData } from "./boot";
 
 const SESSION_CHECK_MS = 5000;
 
@@ -17,8 +18,8 @@ type AuthState = {
 const AuthCtx = createContext<AuthState | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<Me | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [user, setUser] = useState<Me | null>(bootData()?.user ?? null);
+  const [loading, setLoading] = useState(!bootData());
   const [signedOutReason, setSignedOutReason] = useState("");
 
   const refresh = async () => {
@@ -48,6 +49,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       } catch (err) {
         if (!(err instanceof ApiError) || err.status !== 401) return;
         recheckToolSessions();
+        clearBootData();
         setSignedOutReason(err.message);
         setUser(null);
       }
@@ -57,6 +59,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const logout = async () => {
     await api.logout();
+    clearBootData();
     setUser(null);
   };
 

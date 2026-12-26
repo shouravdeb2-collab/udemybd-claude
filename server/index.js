@@ -9,7 +9,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { sql } from "./db.js";
 import { encrypt, decrypt } from "./crypto.js";
-import { signToken, signExtensionToken, isExtensionTokenCurrent, requireAuth, requireAdmin } from "./auth.js";
+import { signToken, signExtensionToken, isExtensionTokenCurrent, requireAuth, requireAdmin, readLogin } from "./auth.js";
 import { startSession } from "./sessions.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -93,8 +93,13 @@ app.post("/api/auth/logout", (req, res) => {
 // Polled by open pages; answers from memory, without a database query.
 app.get("/api/session", requireAuth, (req, res) => res.json({ ok: true }));
 
+async function findMe(userId) {
+  const [user] = await sql`SELECT id, email, full_name, role FROM users WHERE id = ${userId}`;
+  return user;
+}
+
 app.get("/api/me", requireAuth, async (req, res) => {
-  const [user] = await sql`SELECT id, email, full_name, role FROM users WHERE id = ${req.user.sub}`;
+  const user = await findMe(req.user.sub);
   if (!user) return res.status(401).json({ error: "Not found" });
   res.json(user);
 });
@@ -102,17 +107,45 @@ app.get("/api/me", requireAuth, async (req, res) => {
 // ---------------------------------------------------------------
 // Employee: tools assigned to me + connect (cookie launch)
 // ---------------------------------------------------------------
-app.get("/api/tools", requireAuth, async (req, res) => {
-  const rows = await sql`
+function findTools(userId) {
+  return sql`
     SELECT t.id AS tool_id, t.name, t.icon_url, t.launch_url, t.domain,
            ta.id AS tool_account_id, ta.label, ta.status, ${grantPeriod}
     FROM access_grants ag
     JOIN tool_accounts ta ON ta.id = ag.tool_account_id
     JOIN tools t ON t.id = ta.tool_id
-    WHERE ag.user_id = ${req.user.sub} AND t.is_active = true
+    WHERE ag.user_id = ${userId} AND t.is_active = true
     ORDER BY t.name
   `;
-  res.json(rows);
+}
+
+app.get("/api/tools", requireAuth, async (req, res) => {
+  res.json(await findTools(req.user.sub));
+});
+
+// What the dashboard shows first, kept in memory per user so it can be sent
+// along with the page. The page fetches it again right away, so an old copy
+// is corrected at once; access itself is always checked on Connect.
+const bootCache = new Map();
+
+async function refreshBoot(userId) {
+  try {
+    const [user, tools] = await Promise.all([findMe(userId), findTools(userId)]);
+    if (!user) return void bootCache.delete(userId);
+    bootCache.set(userId, { user, tools });
+    return bootCache.get(userId);
+  } catch (err) {
+    console.error("Could not prepare the page data:", err);
+  }
+}
+
+// Any admin change can alter what someone sees, so start over after one.
+app.use("/api/admin", (req, res, next) => {
+  if (req.method !== "GET") {
+    bootCache.clear();
+    res.on("finish", () => bootCache.clear());
+  }
+  next();
 });
 
 // Step 1 (called from the web page): checks access, but hands back
@@ -497,12 +530,20 @@ app.get(/^\/(?!api\/|downloads\/)/, async (req, res) => {
   } catch {
     return res.status(404).end();
   }
-  if (cachedContacts) {
-    // "<" is escaped so a saved label can't close the script tag.
-    const json = JSON.stringify(cachedContacts).replace(/</g, "\\u003c");
-    html = html.replace("</head>", () => `<script>window.__CONTACTS__=${json}</script></head>`);
+  const { user } = await readLogin(req.cookies?.session);
+  let boot;
+  if (user) {
+    const fresh = refreshBoot(user.sub);
+    // Without a saved copy, wait briefly; a slow database must not hold the page.
+    boot = bootCache.get(user.sub) ?? (await Promise.race([fresh, new Promise((done) => setTimeout(done, 1500))]));
   }
-  res.set("Cache-Control", "no-cache").type("html").send(html);
+  // "<" is escaped so saved text can't close the script tag.
+  const script = [["__CONTACTS__", cachedContacts], ["__BOOT__", boot]]
+    .filter(([, value]) => value)
+    .map(([name, value]) => `window.${name}=${JSON.stringify(value).replace(/</g, "\\u003c")};`)
+    .join("");
+  if (script) html = html.replace("</head>", () => `<script>${script}</script></head>`);
+  res.set("Cache-Control", "private, no-store").type("html").send(html);
 });
 
 loadContacts();

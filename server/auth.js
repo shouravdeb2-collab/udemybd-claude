@@ -30,9 +30,9 @@ export async function isExtensionTokenCurrent(token) {
   return claims.typ === "extension" && (await isCurrentSession(claims.sub, claims.sid));
 }
 
-export async function requireAuth(req, res, next) {
-  const token = req.cookies?.session;
-  if (!token) return res.status(401).json({ error: "Not authenticated" });
+// Returns { user } for a valid login cookie, otherwise { status, error }.
+export async function readLogin(token) {
+  if (!token) return { status: 401, error: "Not authenticated" };
   let user;
   try {
     user = jwt.verify(token, JWT_SECRET);
@@ -40,16 +40,22 @@ export async function requireAuth(req, res, next) {
     // Logins from before single-login support carry no session id.
     if (user.role !== "admin" && !user.sid) throw new Error("No session id");
   } catch {
-    return res.status(401).json({ error: "Session expired, please log in again" });
+    return { status: 401, error: "Session expired, please log in again" };
   }
   try {
     if (user.role !== "admin" && !(await isCurrentSession(user.sub, user.sid))) {
-      return res.status(401).json({ error: "You were signed out because your account signed in on another browser." });
+      return { status: 401, error: "You were signed out because your account signed in on another browser." };
     }
   } catch (err) {
     console.error("Session check failed:", err);
-    return res.status(503).json({ error: "Could not check your session, please try again" });
+    return { status: 503, error: "Could not check your session, please try again" };
   }
+  return { user };
+}
+
+export async function requireAuth(req, res, next) {
+  const { user, status, error } = await readLogin(req.cookies?.session);
+  if (!user) return res.status(status).json({ error });
   req.user = user;
   next();
 }
