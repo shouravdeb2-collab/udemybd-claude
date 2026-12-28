@@ -530,6 +530,11 @@ app.get(/^\/(?!api\/|downloads\/)/, async (req, res) => {
   } catch {
     return res.status(404).end();
   }
+  // Right after a restart nothing is saved yet: wait for it (but not for long),
+  // or this page would go out without the contact buttons.
+  if (!cachedContacts) {
+    await Promise.race([loadContacts(), new Promise((done) => setTimeout(done, 3000))]);
+  }
   const { user } = await readLogin(req.cookies?.session);
   let boot;
   if (user) {
